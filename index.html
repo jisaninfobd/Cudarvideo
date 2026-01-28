@@ -1,0 +1,627 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+   <title>CoinNest - Premium Rewards</title>
+   
+   <script src="https://cdn.tailwindcss.com"></script>
+   
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   
+   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+   
+   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+   <script src='//libtl.com/sdk.js' data-zone='10519492' data-sdk='show_10519492'></script>
+
+   <script src="https://pl28568625.effectivegatecpm.com/38/22/be/3822befcd0876a458452007ed2b14245.js"></script>
+
+   <style>
+       /* --- Premium Theme Configuration --- */
+       :root {
+           --bg-color: #0f0518;
+           --card-bg: rgba(30, 27, 75, 0.4);
+           --primary-grad: linear-gradient(135deg, #FFD700 0%, #FDB931 50%, #C06C84 100%);
+           --accent-glow: 0 0 15px rgba(253, 185, 49, 0.3);
+       }
+
+       body {
+           background-color: var(--bg-color);
+           background-image: 
+               radial-gradient(circle at 10% 20%, rgba(88, 28, 135, 0.4) 0%, transparent 40%),
+               radial-gradient(circle at 90% 80%, rgba(236, 72, 153, 0.2) 0%, transparent 40%);
+           color: white;
+           font-family: 'Inter', sans-serif;
+           -webkit-tap-highlight-color: transparent;
+       }
+       
+       /* Glass Effect */
+       .glass-card {
+           background: var(--card-bg);
+           backdrop-filter: blur(14px);
+           -webkit-backdrop-filter: blur(14px);
+           border: 1px solid rgba(255, 255, 255, 0.08);
+           border-radius: 20px;
+           box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+       }
+
+       /* Gold Text */
+       .text-gold {
+           background: linear-gradient(to bottom, #FFD700, #FDB931);
+           -webkit-background-clip: text;
+           -webkit-text-fill-color: transparent;
+           font-weight: 800;
+       }
+
+       /* Credit Card (Gold/Black Premium) */
+       .credit-card {
+           background: linear-gradient(135deg, #1c1c1c 0%, #2d2d2d 100%);
+           border: 1px solid #444;
+           border-radius: 24px;
+           position: relative;
+           overflow: hidden;
+           box-shadow: 0 15px 35px -5px rgba(0,0,0,0.6);
+       }
+       .credit-card::before {
+           content: '';
+           position: absolute;
+           top: -50%; left: -50%; width: 200%; height: 200%;
+           background: radial-gradient(circle, rgba(255,215,0,0.15) 0%, transparent 60%);
+           transform: rotate(30deg);
+           pointer-events: none;
+       }
+
+       /* --- 3D Lucky Box CSS --- */
+       .box-container {
+           perspective: 1000px;
+           width: 100%;
+           height: 100px;
+           cursor: pointer;
+       }
+       .box-3d {
+           width: 100%;
+           height: 100%;
+           position: relative;
+           transform-style: preserve-3d;
+           transition: transform 0.5s;
+       }
+       .box-face {
+           position: absolute;
+           width: 100%;
+           height: 100%;
+           background: linear-gradient(135deg, #ef4444, #b91c1c);
+           border: 2px solid #fecaca;
+           border-radius: 12px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+       }
+       /* Ribbon */
+       .box-face::after {
+           content: '';
+           position: absolute;
+           width: 20px;
+           height: 100%;
+           background: #FFD700;
+           box-shadow: 0 0 5px rgba(0,0,0,0.2);
+       }
+       .box-face::before {
+           content: '';
+           position: absolute;
+           height: 20px;
+           width: 100%;
+           background: #FFD700;
+           box-shadow: 0 0 5px rgba(0,0,0,0.2);
+       }
+       
+       /* Animation States */
+       .box-open .box-face {
+           background: #10b981; /* Green on success */
+           border-color: #6ee7b7;
+       }
+       .box-open .box-face::after, .box-open .box-face::before {
+           display: none; /* Hide ribbon on open */
+       }
+       
+       @keyframes shake {
+           0% { transform: rotate(0deg); }
+           25% { transform: rotate(5deg); }
+           50% { transform: rotate(0deg); }
+           75% { transform: rotate(-5deg); }
+           100% { transform: rotate(0deg); }
+       }
+       .shaking { animation: shake 0.5s infinite; }
+
+       /* Navigation */
+       .nav-item.active {
+           color: #fbbf24; /* Gold */
+       }
+       .nav-item.active i {
+           filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
+       }
+
+       /* Loading Spinner */
+       .loader {
+           width: 48px;
+           height: 48px;
+           border: 5px solid #FFF;
+           border-bottom-color: #FFD700;
+           border-radius: 50%;
+           display: inline-block;
+           box-sizing: border-box;
+           animation: rotation 1s linear infinite;
+       }
+       @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+   </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden text-gray-100">
+
+   <div id="loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0f0518]">
+       <span class="loader mb-4"></span>
+       <p class="text-gold tracking-widest text-sm animate-pulse">SECURING CONNECTION...</p>
+   </div>
+
+   <div id="auth-screen" class="hidden fixed inset-0 z-40 bg-[#0f0518] flex flex-col justify-center items-center p-6 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]">
+       <div class="w-24 h-24 bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-2xl flex items-center justify-center mb-6 shadow-2xl shadow-orange-500/20 rotate-3 border border-white/20">
+           <i class="fa-solid fa-gift text-4xl text-white drop-shadow-md"></i>
+       </div>
+       <h1 class="text-4xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-amber-500">CoinNest</h1>
+       <p class="text-gray-400 mb-10 text-center text-sm font-light">Your Premium Rewards Gateway</p>
+       
+       <button id="google-login-btn" class="w-full glass-card py-4 px-6 flex items-center justify-center gap-4 active:scale-95 transition-all hover:bg-white/10 group">
+           <div class="bg-white p-1.5 rounded-full">
+               <img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png" class="w-5 h-5">
+           </div>
+           <span class="font-bold tracking-wide group-hover:text-white transition">Sign in with Google</span>
+       </button>
+       <p class="mt-6 text-xs text-gray-600">By continuing, you accept our Terms of Service.</p>
+   </div>
+
+   <div id="app-container" class="hidden flex-1 flex flex-col h-full overflow-hidden relative">
+       
+       <header class="flex justify-between items-center p-5 pt-6 glass-card rounded-b-2xl mx-2 mt-2 z-10">
+           <div class="flex items-center gap-3">
+               <div class="w-10 h-10 bg-gradient-to-br from-yellow-400 to-orange-600 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/20">
+                   <i class="fa-solid fa-crown text-white text-lg"></i>
+               </div>
+               <div>
+                   <h1 class="font-bold text-lg leading-tight">CoinNest</h1>
+                   <p class="text-[10px] text-gray-400 uppercase tracking-widest">Premium Member</p>
+               </div>
+           </div>
+           <div class="flex items-center gap-3">
+               <button id="notif-btn" class="hidden w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gold hover:bg-white/10 active:scale-90 transition">
+                   <i class="fa-regular fa-bell"></i>
+               </button>
+               <div class="w-10 h-10 rounded-full p-[2px] bg-gradient-to-b from-yellow-400 to-transparent">
+                   <img id="header-avatar" src="" alt="Profile" class="w-full h-full rounded-full object-cover bg-slate-900 border-2 border-slate-900">
+               </div>
+           </div>
+       </header>
+
+       <main id="content-area" class="flex-1 overflow-y-auto p-5 pb-28 space-y-6">
+           </main>
+
+       <nav class="absolute bottom-4 left-4 right-4 h-16 glass-card rounded-2xl flex justify-around items-center z-30 shadow-2xl shadow-black/50">
+           <button onclick="router('home')" class="nav-item active flex flex-col items-center gap-1 text-gray-500 transition-all duration-300 w-12" id="nav-home">
+               <i class="fa-solid fa-house text-xl mb-1"></i>
+           </button>
+           <button onclick="router('wallet')" class="nav-item flex flex-col items-center gap-1 text-gray-500 transition-all duration-300 w-12" id="nav-wallet">
+               <i class="fa-solid fa-wallet text-xl mb-1"></i>
+           </button>
+           <button onclick="router('invite')" class="nav-item flex flex-col items-center gap-1 text-gray-500 transition-all duration-300 w-12" id="nav-invite">
+               <div class="w-12 h-12 -mt-8 bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg shadow-orange-500/40 border-4 border-[#0f0518]">
+                   <i class="fa-solid fa-plus text-white text-xl"></i>
+               </div>
+           </button>
+           <button onclick="router('leaderboard')" class="nav-item flex flex-col items-center gap-1 text-gray-500 transition-all duration-300 w-12" id="nav-leaderboard">
+               <i class="fa-solid fa-chart-simple text-xl mb-1"></i>
+           </button>
+           <button onclick="router('profile')" class="nav-item flex flex-col items-center gap-1 text-gray-500 transition-all duration-300 w-12" id="nav-profile">
+               <i class="fa-solid fa-user text-xl mb-1"></i>
+           </button>
+       </nav>
+   </div>
+
+   <script type="module">
+       import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+       import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+       import { getDatabase, ref, set, get, update, onValue, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+       // Firebase Config
+       const firebaseConfig = {
+           apiKey: "AIzaSyCSBn2zN018ozgzDAAjSS8jDJHreZpyNpY",
+           authDomain: "takaincomebot-85923.firebaseapp.com",
+           databaseURL: "https://takaincomebot-85923-default-rtdb.firebaseio.com",
+           projectId: "takaincomebot-85923",
+           storageBucket: "takaincomebot-85923.firebasestorage.app",
+           messagingSenderId: "102456126849",
+           appId: "1:102456126849:web:7a230ef86c945b532e0c80",
+           measurementId: "G-8QT206SLQT"
+       };
+
+       const app = initializeApp(firebaseConfig);
+       const auth = getAuth(app);
+       const db = getDatabase(app);
+       const provider = new GoogleAuthProvider();
+
+       let currentUser = null;
+       let userData = {};
+       const TG = window.Telegram.WebApp;
+       TG.expand();
+
+       // --- FIX: Stuck Loading Screen Safety Valve ---
+       // If Firebase takes too long (e.g., config error), force show Auth screen after 3s
+       setTimeout(() => {
+           if (!currentUser) {
+               document.getElementById('loader').classList.add('hidden');
+               document.getElementById('auth-screen').classList.remove('hidden');
+           }
+       }, 3000);
+
+       // --- Auth State Listener ---
+       onAuthStateChanged(auth, (user) => {
+           const loader = document.getElementById('loader');
+           const authScreen = document.getElementById('auth-screen');
+           const appContainer = document.getElementById('app-container');
+
+           if (user) {
+               currentUser = user;
+               loadUserData(user.uid);
+               authScreen.classList.add('hidden');
+               loader.classList.remove('hidden'); // Keep loader until data fetches
+           } else {
+               loader.classList.add('hidden');
+               authScreen.classList.remove('hidden');
+               appContainer.classList.add('hidden');
+           }
+       });
+
+       document.getElementById('google-login-btn').addEventListener('click', () => {
+           signInWithPopup(auth, provider).catch((error) => {
+               console.error(error);
+               Swal.fire({
+                   title: 'Login Error',
+                   text: 'Ensure "Google" is enabled in Firebase Console > Authentication > Sign-in method.',
+                   icon: 'error'
+               });
+           });
+       });
+
+       async function loadUserData(uid) {
+           const userRef = ref(db, 'users/' + uid);
+           onValue(userRef, (snapshot) => {
+               const data = snapshot.val();
+               if (!data) {
+                   const initialData = {
+                       name: currentUser.displayName || "User",
+                       email: currentUser.email,
+                       photo: currentUser.photoURL,
+                       balance: 0,
+                       referralCode: uid.substring(0, 6).toUpperCase(),
+                       taskTimers: { 1:0, 2:0, 3:0, 4:0, 5:0, 6:0 },
+                       referralEarnings: 0,
+                       referralCount: 0,
+                       luckyBoxClaimed: 0 // timestamp
+                   };
+                   set(userRef, initialData);
+                   userData = initialData;
+               } else {
+                   userData = data;
+               }
+               updateUI();
+               document.getElementById('loader').classList.add('hidden');
+               document.getElementById('app-container').classList.remove('hidden');
+           });
+       }
+
+       // --- UI & Routing ---
+       window.router = function(pageName) {
+           const content = document.getElementById('content-area');
+           const navItems = document.querySelectorAll('.nav-item');
+           const notifBtn = document.getElementById('notif-btn');
+
+           navItems.forEach(i => i.classList.remove('active'));
+           document.getElementById(`nav-${pageName}`).classList.add('active');
+           
+           if(pageName === 'home') notifBtn.classList.remove('hidden');
+           else notifBtn.classList.add('hidden');
+
+           // Animation for page switch
+           content.style.opacity = '0';
+           setTimeout(() => {
+               switch(pageName) {
+                   case 'home': renderHome(content); break;
+                   case 'wallet': renderWallet(content); break;
+                   case 'leaderboard': renderLeaderboard(content); break;
+                   case 'invite': renderInvite(content); break;
+                   case 'profile': renderProfile(content); break;
+               }
+               content.style.opacity = '1';
+           }, 150);
+       }
+
+       function updateUI() {
+           document.getElementById('header-avatar').src = userData.photo || "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
+           if(document.getElementById('balance-display')) {
+               document.getElementById('balance-display').innerText = Math.floor(userData.balance).toLocaleString();
+               document.getElementById('usd-display').innerText = (userData.balance / 100).toFixed(2);
+           }
+       }
+
+       // --- Page Renders ---
+
+       function renderHome(container) {
+           // Check Lucky Box Status (Daily Limit Logic optional, here we assume unlimited for testing or add simple check)
+           const boxUsed = false; // Reset for visual per session or fetch from DB if strict 24h needed
+
+           container.innerHTML = `
+               <div class="credit-card p-6 text-gray-100 mb-8 relative group">
+                   <div class="absolute right-0 top-0 p-4 opacity-10">
+                       <i class="fa-brands fa-bitcoin text-9xl transform rotate-12"></i>
+                   </div>
+                   
+                   <div class="flex justify-between items-start mb-10 z-10 relative">
+                       <div class="flex flex-col">
+                           <span class="text-[10px] text-yellow-500 uppercase tracking-widest font-bold mb-1">Total Balance</span>
+                           <div class="flex items-baseline gap-1">
+                               <h1 class="text-4xl font-black tracking-tight" id="balance-display">${Math.floor(userData.balance).toLocaleString()}</h1>
+                               <span class="text-sm font-bold text-yellow-500">CN</span>
+                           </div>
+                           <span class="text-xs text-gray-400 mt-1">≈ $<span id="usd-display">${(userData.balance / 100).toFixed(2)}</span> USD</span>
+                       </div>
+                       <i class="fa-solid fa-wifi rotate-90 text-gray-500"></i>
+                   </div>
+
+                   <div class="flex justify-between items-end z-10 relative">
+                       <div>
+                           <p class="text-[10px] text-gray-500 uppercase">Card Holder</p>
+                           <p class="font-medium tracking-wider uppercase text-sm">${userData.name}</p>
+                       </div>
+                       <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png" class="h-8 opacity-80">
+                   </div>
+               </div>
+
+               <div class="mb-8">
+                   <div class="flex items-center justify-between mb-4 px-1">
+                       <h3 class="font-bold text-lg flex items-center gap-2">
+                           <i class="fa-solid fa-gift text-pink-500"></i> Mystery Boxes
+                       </h3>
+                       <span class="text-xs text-gray-400">Pick 1 to win</span>
+                   </div>
+                   
+                   <div class="grid grid-cols-4 gap-4 px-2" id="box-grid">
+                       ${[1,2,3,4].map(i => `
+                           <div class="box-container" onclick="handleBoxClick(this, ${i})">
+                               <div class="box-3d">
+                                   <div class="box-face">
+                                       </div>
+                                   <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                                       <i class="fa-solid fa-question text-white/50 text-2xl font-bold box-icon"></i>
+                                   </div>
+                               </div>
+                           </div>
+                       `).join('')}
+                   </div>
+               </div>
+
+               <div>
+                   <h3 class="font-bold text-lg mb-4 px-1">Daily Ops</h3>
+                   <div class="space-y-3">
+                       ${renderTaskItem(1, "Daily Login", "Claim Reward", "fa-calendar-check", "text-blue-400")}
+                       ${renderTaskItem(2, "View Partner 1", "+50 CN", "fa-eye", "text-purple-400")}
+                       ${renderTaskItem(3, "View Partner 2", "+50 CN", "fa-fire", "text-orange-400")}
+                       ${renderTaskItem(4, "View Partner 3", "+50 CN", "fa-rocket", "text-green-400")}
+                       ${renderTaskItem(5, "Premium Task", "High Reward", "fa-gem", "text-pink-400")}
+                       ${renderTaskItem(6, "Watch Ad", "Video Reward", "fa-play", "text-red-400")}
+                       ${renderTaskItem(7, "Gift Wall", "Offers", "fa-cubes", "text-yellow-400")}
+                   </div>
+               </div>
+           `;
+       }
+
+       function renderTaskItem(id, title, subtitle, icon, color) {
+           const lastClaim = userData.taskTimers ? (userData.taskTimers[id] || 0) : 0;
+           const cooldown = id === 1 ? 24 * 60 * 60 * 1000 : 6 * 60 * 60 * 1000;
+           const isReady = (Date.now() - lastClaim) > cooldown;
+           const action = isReady ? `startTask(${id})` : "";
+           const btnClass = isReady 
+               ? "bg-gradient-to-r from-yellow-500 to-orange-500 text-black shadow-[0_0_10px_rgba(253,186,49,0.4)]" 
+               : "bg-white/5 text-gray-500 cursor-not-allowed";
+
+           return `
+           <div class="glass-card p-3 flex items-center justify-between group active:scale-[0.98] transition-transform">
+               <div class="flex items-center gap-4">
+                   <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center border border-white/10 ${color}">
+                       <i class="fa-solid ${icon}"></i>
+                   </div>
+                   <div>
+                       <h4 class="font-bold text-sm text-gray-200">${title}</h4>
+                       <p class="text-[10px] text-gray-500 uppercase tracking-wide">${subtitle}</p>
+                   </div>
+               </div>
+               <button onclick="${action}" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all ${btnClass}">
+                   ${isReady ? 'CLAIM' : 'WAIT'}
+               </button>
+           </div>`;
+       }
+
+       // --- Lucky Box Logic ---
+       window.handleBoxClick = function(element, id) {
+           // Prevent multiple clicks
+           if(element.classList.contains('opened') || element.classList.contains('disabled')) return;
+           
+           // Disable all other boxes
+           document.querySelectorAll('.box-container').forEach(el => {
+               if(el !== element) {
+                   el.classList.add('disabled');
+                   el.style.opacity = '0.3';
+                   el.style.pointerEvents = 'none';
+               }
+           });
+
+           // Animate Shake
+           const box3d = element.querySelector('.box-3d');
+           box3d.classList.add('shaking');
+
+           // Show Ad or Delay
+           if (typeof show_10519492 === 'function') {
+               show_10519492().then(() => revealBox(element, box3d)).catch(() => revealBox(element, box3d));
+           } else {
+               setTimeout(() => revealBox(element, box3d), 1500); // Fake ad delay
+           }
+       }
+
+       function revealBox(element, box3d) {
+           box3d.classList.remove('shaking');
+           element.classList.add('opened');
+           
+           // Visual Open
+           element.classList.add('box-open'); // Changes color via CSS
+           const icon = element.querySelector('.box-icon');
+           icon.className = "fa-brands fa-bitcoin text-yellow-300 text-3xl animate-bounce drop-shadow-md"; // Coin Icon
+
+           // Logic
+           const reward = Math.floor(Math.random() * (50 - 20 + 1)) + 20;
+           const newBalance = (userData.balance || 0) + reward;
+           
+           update(ref(db, 'users/' + auth.currentUser.uid), { balance: newBalance });
+           userData.balance = newBalance;
+           updateUI(); // Updates header balance immediately
+
+           Swal.fire({
+               title: `<span class="text-gold">+${reward} CN</span>`,
+               html: '<span class="text-gray-300">You found a hidden treasure!</span>',
+               background: '#1e1b4b',
+               confirmButtonColor: '#fbbf24',
+               confirmButtonText: '<span class="text-black font-bold">Awesome</span>'
+           });
+       }
+
+       // --- Standard Tasks Logic ---
+       const taskUrls = [
+           null, null,
+           "https://bdpoysaincome.blogspot.com",
+           "https://bdpoysaincome2.blogspot.com",
+           "https://bdpoysaincome3.blogspot.com",
+           "https://otieu.com/4/9503790",
+           "https://www.effectivegatecpm.com/t5d0ujaj?key=74fa1ff1710f90b2c526ef072bdb7bc8"
+       ];
+
+       window.startTask = function(taskId) {
+           if(taskId === 1) { // Daily
+               claimTaskReward(1);
+               return;
+           }
+           if(taskId === 7) return Swal.fire({ icon: 'info', title: 'Gift Wall', text: 'No offers available right now.', background: '#1e1b4b' });
+
+           const url = taskUrls[taskId];
+           if(url) {
+               window.open(url, '_blank');
+               let timer = 30;
+               Swal.fire({
+                   title: 'Verifying...',
+                   html: '<div class="text-gray-300">Stay on page for <b class="text-yellow-400 text-xl">30</b> seconds</div>',
+                   timer: 30500,
+                   timerProgressBar: true,
+                   allowOutsideClick: false,
+                   background: '#1e1b4b',
+                   didOpen: () => {
+                       Swal.showLoading();
+                       const b = Swal.getHtmlContainer().querySelector('b');
+                       setInterval(() => { if(b) b.textContent = --timer; }, 1000);
+                   }
+               }).then((res) => {
+                   if (res.dismiss === Swal.DismissReason.timer) claimTaskReward(taskId);
+               });
+           }
+       }
+
+       function claimTaskReward(id) {
+           const timers = userData.taskTimers || {};
+           timers[id] = Date.now();
+           const newBal = userData.balance + 50;
+           
+           update(ref(db, `users/${auth.currentUser.uid}`), { balance: newBal, taskTimers: timers });
+           userData.balance = newBal;
+           userData.taskTimers = timers;
+           updateUI();
+           
+           // Refresh list to update button state
+           renderHome(document.getElementById('content-area'));
+           Swal.fire({ icon: 'success', title: '+50 CN', timer: 1500, showConfirmButton: false, background: '#1e1b4b' });
+       }
+
+       // --- Wallet & Profile (Simplified Render) ---
+       function renderWallet(c) {
+           c.innerHTML = `
+               <div class="text-center py-10">
+                   <p class="text-gray-400 text-xs uppercase tracking-widest">Available to Withdraw</p>
+                   <h1 class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-400 mt-2">$${(userData.balance/100).toFixed(2)}</h1>
+               </div>
+               <div class="glass-card p-6">
+                   <h3 class="text-gray-400 text-xs uppercase font-bold mb-4">Select Method</h3>
+                   <div class="grid grid-cols-3 gap-3 mb-6">
+                       ${['bKash','Rocket','Nagad'].map(m => `
+                           <button onclick="this.classList.toggle('ring-2'); this.classList.toggle('ring-yellow-500')" class="bg-black/20 p-4 rounded-xl border border-white/5 hover:bg-white/5 transition flex flex-col items-center gap-2">
+                               <span class="font-bold text-sm">${m}</span>
+                           </button>
+                       `).join('')}
+                   </div>
+                   <input type="number" placeholder="Enter Amount (Min 5000)" class="w-full bg-black/30 border border-white/10 rounded-xl p-4 text-white placeholder-gray-500 mb-4 focus:border-yellow-500 outline-none transition">
+                   <button class="w-full py-4 rounded-xl bg-gradient-to-r from-yellow-500 to-orange-600 font-bold text-black shadow-lg shadow-orange-500/30">WITHDRAW FUNDS</button>
+               </div>
+           `;
+       }
+
+       function renderLeaderboard(c) {
+           c.innerHTML = '<div class="flex justify-center mt-10"><span class="loader"></span></div>';
+           get(query(ref(db, 'users'), orderByChild('balance'), limitToLast(20))).then(snap => {
+               let html = '<div class="space-y-2">';
+               let arr = [];
+               snap.forEach(x => arr.push(x.val()));
+               arr.reverse().forEach((u, i) => {
+                   html += `
+                       <div class="glass-card p-3 flex items-center justify-between">
+                           <div class="flex items-center gap-4">
+                               <span class="text-lg font-black w-6 text-center ${i<3 ? 'text-yellow-400' : 'text-gray-600'}">#${i+1}</span>
+                               <img src="${u.photo}" class="w-8 h-8 rounded-full">
+                               <span class="font-bold text-sm text-gray-300">${u.name}</span>
+                           </div>
+                           <span class="text-yellow-400 font-bold text-sm">${u.balance} CN</span>
+                       </div>
+                   `;
+               });
+               c.innerHTML = html + '</div>';
+           });
+       }
+
+       function renderInvite(c) {
+           c.innerHTML = `
+               <div class="glass-card p-8 text-center mt-4">
+                   <div class="w-20 h-20 bg-gradient-to-tr from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-purple-500/50">
+                       <i class="fa-solid fa-users text-3xl text-white"></i>
+                   </div>
+                   <h2 class="text-2xl font-bold">Invite Friends</h2>
+                   <p class="text-gray-400 text-sm mt-2">Earn 10% commission forever.</p>
+               </div>
+           `;
+       }
+       
+       function renderProfile(c) {
+           c.innerHTML = `
+               <div class="flex flex-col items-center py-10">
+                   <img src="${userData.photo}" class="w-24 h-24 rounded-full border-4 border-yellow-500 shadow-xl shadow-yellow-500/20 mb-4">
+                   <h2 class="text-2xl font-bold">${userData.name}</h2>
+                   <button onclick="signOut(auth).then(()=>window.location.reload())" class="mt-6 px-8 py-2 rounded-full border border-red-500 text-red-400 hover:bg-red-500/10">Logout</button>
+               </div>
+           `;
+       }
+
+       // Initialize Home
+       renderHome(document.getElementById('content-area'));
+   </script>
+</body>
+</html>
